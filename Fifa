@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA TOURNAMENT PRO MAX</title>
+
+<style>
+:root {
+  --bg-main: #0a0c10;
+  --bg-card: #131722;
+  --bg-nav: #1c2030;
+  --accent: #00ff88;
+  --accent-hover: #00cc6a;
+  --text-main: #ffffff;
+  --text-muted: #8a9fc2;
+  --border: #262e42;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-main);
+  padding-bottom: 40px;
+}
+
+/* NAVBAR */
+nav {
+  background: var(--bg-nav);
+  padding: 0 10px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  border-bottom: 2px solid var(--border);
+  overflow-x: auto;
+}
+
+nav button {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 18px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+
+nav button:hover {
+  color: var(--accent);
+}
+
+nav button.active-nav {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* CONTAINER & SECTIONS */
+.container {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 0 15px;
+}
+
+.section {
+  display: none;
+  animation: fadeIn 0.4s ease-in-out forwards;
+}
+
+.section.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3 {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+h1 { text-align: center; color: var(--accent); margin-bottom: 5px; }
+.subtitle { text-align: center; color: var(--text-muted); margin-bottom: 30px; margin-top: 0; }
+
+/* CARDS & CONTAINERS */
+.card {
+  background: var(--bg-card);
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* FORMS & INPUTS */
+label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+input, select {
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  color: white;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 15px;
+  transition: border-color 0.3s;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg-main);
+  border: none;
+  padding: 14px 20px;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  font-size: 1rem;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:active { transform: scale(0.98); }
+
+/* STEPPER CONTROLS */
+.stepper-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px;
+  margin-bottom: 15px;
+}
+
+.stepper-btn {
+  background: var(--border);
+  color: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.stepper-btn:hover { background: #343e59; }
+
+.stepper-val {
+  flex: 1;
+  text-align: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.flex-row {
+  display: flex;
+  gap: 15px;
+}
+.flex-row > div { flex: 1; }
+
+/* TABLES */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+th, td {
+  padding: 14px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  background: #191f30;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+/* MATCH LISTS IN GROUPS/KNOCKOUTS */
+.match-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.match-row:last-child { border-bottom: none; }
+
+.team-name { width: 40%; font-weight: 500; }
+.team-left { text-align: right; }
+.team-right { text-align: left; }
+.match-score {
+  width: 20%;
+  text-align: center;
+  font-weight: bold;
+  background: var(--bg-main);
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--accent);
+}
+
+/* LIST MANAGEMENT */
+.manage-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-main);
+  padding: 10px 15px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+.btn-danger {
+  background: #ff4a4a;
+  border: none;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.btn-danger:hover { background: #e03434; }
+
+/* SCORING RULES DISPLAY */
+.rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 15px;
+}
+.rule-card {
+  background: var(--bg-main);
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+.rule-points {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION MENU -->
+<nav id="navbar">
+  <button onclick="show('home')" class="nav-btn active-nav">Home</button>
+  <button onclick="show('groups')" class="nav-btn">Groups</button>
+  <button onclick="show('predict')" class="nav-btn">Predict</button>
+  <button onclick="show('board')" class="nav-btn">Leaderboard</button>
+  <button onclick="show('admin')" class="nav-btn">Admin Panel</button>
+</nav>
+
+<div class="container">
+
+  <!-- HOME SECTION -->
+  <div id="home" class="section active">
+    <h1>🏆 FIFA TOURNAMENT PRO MAX</h1>
+    <p class="subtitle">Complete Automated Real-Time League System</p>
+    
+    <div class="card">
+      <h3>Welcome to the Tournament Arena</h3>
+      <p>Submit predictions, view live updating group phase standings, and climb to the top of our community leaderboard leaderboard.</p>
+      
+      <h4>🎯 Point Structure</h4>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <div class="rule-points">3 PTS</div>
+          <div style="font-size:0.85rem; color:var(--text-muted);">Exact Score Match</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-points">1 PT</div>
+          <div style="font-size:0.85rem; color:var(--text-muted);">Correct Result Outome (W/D/L)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GROUPS SECTION -->
+  <div id="groups" class="section">
+    <h2>🌍 Group Phase Standings & Matches</h2>
+    <div id="groupBox"></div>
+  </div>
+
+  <!-- PREDICTIONS SECTION -->
+  <div id="predict" class="section">
+    <h2>🎯 Submit Match Prediction</h2>
+    <div class="card">
+      <label for="player">Select Active Participant</label>
+      <select id="player"></select>
+
+      <label for="matchSelect">Choose Fixture Matchup</label>
+      <select id="matchSelect"></select>
+
+      <div class="flex-row">
+        <div>
+          <label>Home Team Prediction</label>
+          <div class="stepper-container">
+            <button class="stepper-btn" onclick="step('psA', -1)">-</button>
+            <div id="psA" class="stepper-val">0</div>
+            <button class="stepper-btn" onclick="step('psA', 1)">+</button>
+          </div>
+        </div>
+        <div>
+          <label>Away Team Prediction</label>
+          <div class="stepper-container">
+            <button class="stepper-btn" onclick="step('psB', -1)">-</button>
+            <div id="psB" class="stepper-val">0</div>
+            <button class="stepper-btn" onclick="step('psB', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="addPrediction()" style="margin-top: 10px;">Lock In Prediction</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD SECTION -->
+  <div id="board" class="section">
+    <h2>🏁 Global Leaderboard</h2>
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 20%; text-align: center;">Rank</th>
+            <th style="text-align: left;">Contestant Player</th>
+            <th style="width: 30%; text-align: center;">Total Score Points</th>
+          </tr>
+        </thead>
+        <tbody id="lb"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADMIN SECTION -->
+  <div id="admin" class="section">
+    <h2>🔐 System Administrator Console</h2>
+    
+    <!-- Login Gate -->
+    <div id="adminGate" class="card">
+      <label for="adminPass">Enter Administration Password Key</label>
+      <input id="adminPass" type="password" placeholder="••••••••">
+      <button class="btn-primary" onclick="login()">Authenticate System</button>
+    </div>
+
+    <!-- Operations Panel -->
+    <div id="adminPanel" style="display:none">
+      
+      <div class="card">
+        <h3>👥 Quick Player Manager</h3>
+        <div class="flex-row" style="margin-bottom:15px;">
+          <input id="newPlayerName" placeholder="Enter New Player Name" style="margin:0;">
+          <button class="btn-primary" onclick="addNewPlayer()" style="width:auto; white-space:nowrap;">Add User</button>
+        </div>
+        <div id="playerManagementList"></div>
+      </div>
+
+      <div class="card">
+        <h3>⚽ Log Official Match Results</h3>
+        <label for="adminMatch">Select Target Match</label>
+        <select id="adminMatch"></select>
+
+        <div class="flex-row">
+          <div>
+            <label>Actual Home Score</label>
+            <div class="stepper-container">
+              <button class="stepper-btn" onclick="step('sa', -1)">-</button>
+              <div id="sa" class="stepper-val">0</div>
+              <button class="stepper-btn" onclick="step('sa', 1)">+</button>
+            </div>
+          </div>
+          <div>
+            <label>Actual Away Score</label>
+            <div class="stepper-container">
+              <button class="stepper-btn" onclick="step('sb', -1)">-</button>
+              <div id="sb" class="stepper-val">0</div>
+              <button class="stepper-btn" onclick="step('sb', 1)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="setScore()" style="margin-top: 10px;">Publish & Recalculate Standings</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* APPLICATION MEMORY STATE */
+let players = ["Alex", "Jordan", "Taylor"];
+let matches = [];
+let predictions = [];
+let logged = false;
+
+// Numeric Tracking values for Stepper Controllers
+let stepperValues = { psA: 0, psB: 0, sa: 0, sb: 0 };
+
+let groups = {
+  A: ["Germany", "Scotland", "Hungary", "Switzerland"],
+  B: ["Spain", "Croatia", "Italy", "Albania"]
+};
+
+/* VIEW NAVIGATION MANAGER */
+function show(id) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active-nav"));
+  
+  document.getElementById(id).classList.add("active");
+  // Highlight active tab button item
+  const event = window.event;
+  if(event && event.currentTarget) {
+    event.currentTarget.classList.add("active-nav");
+  }
+}
+
+/* STEPPER INCREMENTOR ENGINE */
+function step(id, delta) {
+  let val = stepperValues[id] + delta;
+  if (val < 0) val = 0; // Negative values verification check
+  stepperValues[id] = val;
+  document.getElementById(id).innerText = val;
+}
+
+function resetStepper(id) {
+  stepperValues[id] = 0;
+  document.getElementById(id).innerText = 0;
+}
+
+/* ADMIN SECURITY ACCESS CONTROL */
+function login() {
+  if (document.getElementById("adminPass").value === "1234") {
+    logged = true;
+    document.getElementById("adminGate").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+    refresh();
+  } else {
+    alert("System access handshake rejected. Incorrect Security Key.");
+  }
+}
+
+/* LEAGUE ALGORITHM GENERATOR */
+function generateMatches() {
+  matches = [];
+  Object.keys(groups).forEach(g => {
+    let teams = groups[g];
+    for (let i = 0; i < teams.length; i++) {
+      for (let j = i + 1; j < teams.length; j++) {
+        matches.push({
+          id: matches.length,
+          a: teams[i],
+          b: teams[j],
+          sa: null,
+          sb: null,
+          stage: "Group " + g,
+          groupName: g
+        });
+      }
+    }
+  });
+}
+
+/* DYNAMIC TABLE STATS CALCULATION MACHINE */
+function calculateGroupStandings(groupLetter) {
+  let teams = groups[groupLetter];
+  let stats = {};
+  
+  teams.forEach(t => {
+    stats[t] = { name: t, pld: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 };
+  });
+
+  matches.filter(m => m.groupName === groupLetter && m.sa !== null).forEach(m => {
+    stats[m.a].pld++;
+    stats[m.b].pld++;
+    stats[m.a].gf += m.sa;
+    stats[m.a].ga += m.sb;
+    stats[m.b].gf += m.sb;
+    stats[m.b].ga += m.sa;
+
+    if (m.sa > m.sb) {
+      stats[m.a].w++; stats[m.a].pts += 3;
+      stats[m.b].l++;
+    } else if (m.sa < m.sb) {
+      stats[m.b].w++; stats[m.b].pts += 3;
+      stats[m.a].l++;
+    } else {
+      stats[m.a].d++; stats[m.a].pts += 1;
+      stats[m.b].d++; stats[m.b].pts += 1;
+    }
+  });
+
+  // Calculate Goal Difference entries dynamically
+  teams.forEach(t => { stats[t].gd = stats[t].gf - stats[t].ga; });
+
+  return Object.values(stats).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
+}
+
+/* UI SYNCHRONIZATION AND RENDER FLUID RE-BUILD ENGINE */
+function refresh() {
+  const playerSel = document.getElementById("player");
+  const matchSel = document.getElementById("matchSelect");
+  const adminMatchSel = document.getElementById("adminMatch");
+  const groupBox = document.getElementById("groupBox");
+  const leaderboardBody = document.getElementById("lb");
+
+  // Sync Input Selections UI options maps
+  playerSel.innerHTML = players.map(p => `<option value="${p}">${p}</option>`).join("");
+
+  let fixturesHTML = matches.map((m, i) => {
+    let status = m.sa !== null ? `[Settled: ${m.sa}-${m.sb}]` : `[Unplayed]`;
+    return `<option value="${i}">${m.a} vs ${m.b} (${m.stage}) ${status}</option>`;
+  }).join("");
+  
+  matchSel.innerHTML = fixturesHTML;
+  adminMatchSel.innerHTML = fixturesHTML;
+
+  // Render Group Phase components with dynamic visual tracking boards
+  groupBox.innerHTML = Object.keys(groups).map(g => {
+    let standings = calculateGroupStandings(g);
+    let groupMatches = matches.filter(m => m.groupName === g);
+
+    return `
+      <div class="card">
+        <h3 style="color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom:8px; margin-top:0;">Group ${g} Standings</h3>
+        <div style="overflow-x:auto; margin-bottom: 20px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:left;">Team Name</th>
+                <th>Pld</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${standings.map(t => `
+                <tr>
+                  <td style="text-align:left; font-weight:600;">${t.name}</td>
+                  <td>${t.pld}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>
+                  <td style="color:${t.gd > 0 ? '#00ff88' : t.gd < 0 ? '#ff4a4a' : 'white'}">${t.gd > 0 ? '+' + t.gd : t.gd}</td>
+                  <td style="font-weight:bold; color:var(--accent);">${t.pts}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <h4 style="margin-bottom:10px; color:var(--text-muted);">Group Match Fixture Grid</h4>
+        <div>
+          ${groupMatches.map(m => `
+            <div class="match-row">
+              <span class="team-name team-left">${m.a}</span>
+              <span class="match-score">${m.sa !== null ? `${m.sa} - ${m.sb}` : 'VS'}</span>
+              <span class="team-name team-right">${m.b}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // Process leaderboard dynamic points distribution tracking calculation
+  let scores = {};
+  players.forEach(p => scores[p] = 0); // Seed all players with base 0 balance points layout
+
+  predictions.forEach(p => {
+    let m = matches[p.matchIndex];
+    if (!m || m.sa === null) return;
+
+    let pts = 0;
+    if (p.sa === m.sa && p.sb === m.sb) {
+      pts = 3; // Exact match score hit bonus
+    } else if ((p.sa > p.sb && m.sa > m.sb) || (p.sa < p.sb && m.sa < m.sb) || (p.sa === p.sb && m.sa === m.sb)) {
+      pts = 1; // Correct Outcome structural victory match tracking win
+    }
+    
+    if(scores[p.player] !== undefined) {
+      scores[p.player] += pts;
+    }
+  });
+
+  let sortedPlayers = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+  
+  leaderboardBody.innerHTML = sortedPlayers.map((p, idx) => `
+    <tr>
+      <td style="font-weight:bold; color:${idx===0 ? '#ffd700' : idx===1 ? '#c0c0c0' : idx===2 ? '#cd7f32' : 'white'}">#${idx + 1}</td>
+      <td style="text-align:left; font-weight: 500;">${p}</td>
+      <td style="font-weight:bold; color:var(--accent); font-size:1.1rem;">${scores[p]} pts</td>
+    </tr>
+  `).join("");
+
+  // Render administration player maintenance console view if authorized asset logged in
+  if (logged) {
+    document.getElementById("playerManagementList").innerHTML = players.map(p => `
+      <div class="manage-list-item">
+        <span>${p}</span>
+        <button class="btn-danger" onclick="deletePlayer('${p}')">Remove User</button>
+      </div>
+    `).join("");
+  }
+}
+
+/* ADD PREDICTION TO APPLICATION STORE */
+function addPrediction() {
+  const pName = document.getElementById("player").value;
+  const mIndex = parseInt(document.getElementById("matchSelect").value);
+  
+  if(!pName) return alert("Error: Please construct and load a valid active player profile first via Admin console.");
+
+  // Overwrite existing user prediction record array mapping for clean handling if entry already verified
+  predictions = predictions.filter(pred => !(pred.player === pName && pred.matchIndex === mIndex));
+
+  predictions.push({
+    player: pName,
+    matchIndex: mIndex,
+    sa: stepperValues.psA,
+    sb: stepperValues.psB
+  });
+
+  alert(`Prediction logged successfully for ${pName}!`);
+  
+  // Clean back stepper parameters values to baseline parameters
+  resetStepper('psA');
+  resetStepper('psB');
+  refresh();
+}
+
+/* LOG ACTUAL OFFICIAL REAL SCORES VALUE TRACE SYSTEM */
+function setScore() {
+  if (!logged) return alert("System Operation Blocked. Administrator authorization footprint missing.");
+
+  let mIndex = parseInt(document.getElementById("adminMatch").value);
+  let m = matches[mIndex];
+  
+  m.sa = stepperValues.sa;
+  m.sb = stepperValues.sb;
+
+  alert(`Official match score set: ${m.a} ${m.sa} - ${m.sb} ${m.b}`);
+  
+  resetStepper('sa');
+  resetStepper('sb');
+  refresh();
+}
+
+/* ADMINISTRATIVE RESTRUCTURING OPERATIONS HANDLERS */
+function addNewPlayer() {
+  let nameInput = document.getElementById("newPlayerName");
+  let name = nameInput.value.trim();
+  if (!name) return alert("Name field structural content string validation failure.");
+  if (players.includes(name)) return alert("Contestant configuration matrix collision: Name string item exists.");
+
+  players.push(name);
+  nameInput.value = "";
+  refresh();
+}
+
+function deletePlayer(name) {
+  if(confirm(`Are you sure you want to delete player: ${name}? This will remove all their predictions.`)) {
+    players = players.filter(p => p !== name);
+    predictions = predictions.filter(pred => pred.player !== name);
+    refresh();
+  }
+}
+
+/* ENGINE KICKSTART SYSTEM INITIALIZATION CODE RUNNERS */
+generateMatches();
+refresh();
+</script>
+
+</body>
+</html>
